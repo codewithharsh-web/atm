@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart ATM Machine</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #eaf2ff, #fdf2f8);
+            color: #18243a;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            transition: 0.2s ease;
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        .atm {
+            width: 100%;
+            max-width: 460px;
+            padding: 28px;
+            background: #ffffff;
+            border: 1px solid #e4eaf3;
+            border-radius: 24px;
+            box-shadow: 0 25px 70px #2438581c;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: #e8f1ff;
+            color: #245be8;
+            font-size: 25px;
+        }
+
+        .brand h1 {
+            font-size: 21px;
+            margin-bottom: 5px;
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: #7b879b;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: appear 0.3s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .heading {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .subheading {
+            color: #7b879b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .pin-display {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 18px;
+            border: 1px solid #dfe6f0;
+            border-radius: 12px;
+            background: #f8faff;
+            text-align: center;
+            font-size: 24px;
+            letter-spacing: 10px;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .key {
+            min-height: 49px;
+            border-radius: 11px;
+            background: #f1f5fb;
+            color: #263650;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .key:hover {
+            background: #e1eaff;
+        }
+
+        .key.action {
+            font-size: 12px;
+            background: #fff0f1;
+            color: #c33e51;
+        }
+
+        .primary {
+            width: 100%;
+            padding: 14px;
+            background: #245be8;
+            color: white;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .primary:hover {
+            background: #1748c5;
+        }
+
+        .message {
+            min-height: 20px;
+            margin-top: 12px;
+            text-align: center;
+            font-size: 13px;
+            color: #d14343;
+            line-height: 1.5;
+        }
+
+        .balance-card {
+            padding: 23px;
+            margin-bottom: 23px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #245be8, #6389ff);
+            color: white;
+        }
+
+        .balance-card p {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .balance-card h2 {
+            font-size: 32px;
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .account-number {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .menu-btn {
+            min-height: 108px;
+            padding: 16px 10px;
+            border: 1px solid #e4eaf3;
+            border-radius: 15px;
+            background: #fff;
+            text-align: left;
+        }
+
+        .menu-btn:hover {
+            border-color: #9ab5ff;
+            background: #f6f8ff;
+            transform: translateY(-2px);
+        }
+
+        .menu-btn .emoji {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .menu-btn strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .menu-btn small {
+            font-size: 11px;
+            color: #8290a5;
+        }
+
+        .section-title {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #dfe6f0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            background: #f8faff;
+            font-size: 18px;
+        }
+
+        .amount-input:focus {
+            border-color: #245be8;
+            outline: none;
+        }
+
+        .secondary {
+            width: 100%;
+            padding: 13px;
+            margin-top: 10px;
+            background: #edf2fa;
+            color: #35445d;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .secondary:hover {
+            background: #dfe8f6;
+        }
+
+        .transaction-list {
+            max-height: 270px;
+            overflow-y: auto;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .transaction strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .transaction small {
+            color: #8591a4;
+            font-size: 11px;
+        }
+
+        .transaction .money {
+            font-weight: 700;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .credit {
+            color: #159566;
+        }
+
+        .debit {
+            color: #dc4b5c;
+        }
+
+        .empty {
+            padding: 35px 5px;
+            text-align: center;
+            color: #8290a5;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #98a3b5;
+            font-size: 11px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 12px;
+            }
+
+            .atm {
+                padding: 20px;
+                border-radius: 19px;
+            }
+
+            .balance-card h2 {
+                font-size: 27px;
+            }
+
+            .menu-btn {
+                min-height: 100px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="atm">
+
+        <header class="brand">
+            <div class="brand-icon">▣</div>
+            <div>
+                <h1>Smart ATM</h1>
+                <p>SECURE BANKING TERMINAL</p>
+            </div>
+        </header>
+
+        <!-- LOGIN SCREEN -->
+        <section id="loginScreen" class="screen active">
+
+            <h2 class="heading">Welcome back!</h2>
+            <p class="subheading">
+                Enter your four-digit PIN to access your account.
+            </p>
+
+            <input
+                id="pinDisplay"
+                class="pin-display"
+                type="password"
+                placeholder="••••"
+                maxlength="4"
+                readonly
+                aria-label="ATM PIN"
+            >
+
+            <div class="keypad">
+                <button class="key" data-key="1">1</button>
+                <button class="key" data-key="2">2</button>
+                <button class="key" data-key="3">3</button>
+                <button class="key" data-key="4">4</button>
+                <button class="key" data-key="5">5</button>
+                <button class="key" data-key="6">6</button>
+                <button class="key" data-key="7">7</button>
+                <button class="key" data-key="8">8</button>
+                <button class="key" data-key="9">9</button>
+
+                <button class="key action" data-key="clear">CLEAR</button>
+                <button class="key" data-key="0">0</button>
+                <button class="key action" data-key="delete">⌫</button>
+            </div>
+
+            <button id="loginBtn" class="primary">Unlock Account →</button>
+
+            <p id="loginMessage" class="message" role="status"></p>
+        </section>
+
+        <!-- DASHBOARD SCREEN -->
+        <section id="dashboardScreen" class="screen">
+
+            <h2 class="heading">Hello, Harsh! 👋</h2>
+            <p class="subheading">What would you like to do today?</p>
+
+            <div class="balance-card">
+                <p>Available Balance</p>
+                <h2 id="balanceText">₹10,000.00</h2>
+                <div class="account-number">ACCOUNT •••• 4821</div>
+            </div>
+
+            <div class="menu">
+                <button class="menu-btn" data-screen="balanceScreen">
+                    <span class="emoji">💳</span>
+                    <strong>Check Balance</strong>
+                    <small>View your funds</small>
+                </button>
+
+                <button class="menu-btn" data-screen="withdrawScreen">
+                    <span class="emoji">💸</span>
+                    <strong>Withdraw</strong>
+                    <small>Take out cash</small>
+                </button>
+
+                <button class="menu-btn" data-screen="depositScreen">
+                    <span class="emoji">💰</span>
+                    <strong>Deposit</strong>
+                    <small>Add funds</small>
+                </button>
+
+                <button class="menu-btn" data-screen="historyScreen">
+                    <span class="emoji">📋</span>
+                    <strong>Transactions</strong>
+                    <small>View activity</small>
+                </button>
+            </div>
+
+            <button id="logoutBtn" class="secondary">Logout</button>
+        </section>
+
+
+        <section id="balanceScreen" class="screen">
+            <h2 class="section-title">Account Balance</h2>
+            <p class="subheading">Your current available balance is:</p>
+
+            <div class="balance-card">
+                <p>Available Balance</p>
+                <h2 id="balanceDetail">₹10,000.00</h2>
+                <div class="account-number">ACCOUNT •••• 4821</div>
+            </div>
+
+            <button class="primary" data-screen="dashboardScreen">
+                Back to Dashboard
+            </button>
+        </section>
+
+        <section id="withdrawScreen" class="screen">
+            <h2 class="section-title">Withdraw Cash</h2>
+            <p class="subheading">Enter the amount you want to withdraw.</p>
+
+            <label class="field-label" for="withdrawAmount">
+                Withdrawal Amount (₹)
+            </label>
+
+            <input
+                id="withdrawAmount"
+                class="amount-input"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="e.g. 2000"
+            >
+
+            <button id="withdrawBtn" class="primary">Confirm Withdrawal</button>
+            <p id="withdrawMessage" class="message" role="status"></p>
+
+            <button class="secondary" data-screen="dashboardScreen">Cancel</button>
+        </section>
+
+        <!-- DEPOSIT SCREEN -->
+        <section id="depositScreen" class="screen">
+            <h2 class="section-title">Deposit Money</h2>
+            <p class="subheading">Enter the amount you want to deposit.</p>
+
+            <label class="field-label" for="depositAmount">
+                Deposit Amount (₹)
+            </label>
+
+            <input
+                id="depositAmount"
+                class="amount-input"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="e.g. 3000"
+            >
+
+            <button id="depositBtn" class="primary">Confirm Deposit</button>
+            <p id="depositMessage" class="message" role="status"></p>
+
+            <button class="secondary" data-screen="dashboardScreen">Cancel</button>
+        </section>
+
+        <section id="historyScreen" class="screen">
+            <h2 class="section-title">Transactions</h2>
+            <p class="subheading">Your recent account activity.</p>
+
+            <div id="transactionList" class="transaction-list"></div>
+
+            <button class="secondary" data-screen="dashboardScreen">
+                Back to Dashboard
+            </button>
+        </section>
+
+        <footer class="footer">
+            Demo project · No real bank connection
+        </footer>
+
+    </main>
+
+    <script>
+        // ATM account data
+        const correctPin = "1234";
+        let balance = 10000;
+        let enteredPin = "";
+        let transactions = [];
+
+        // Screen elements
+        const screens = document.querySelectorAll(".screen");
+        const pinDisplay = document.getElementById("pinDisplay");
+
+        // Change the visible screen
+        function showScreen(screenId) {
+            screens.forEach(function(screen) {
+                screen.classList.remove("active");
+            });
+
+            document.getElementById(screenId).classList.add("active");
+
+            if (screenId === "balanceScreen") {
+                updateBalance();
+            }
+
+            if (screenId === "historyScreen") {
+                renderTransactions();
+            }
+        }
+
+        // Update all balance displays
+        function updateBalance() {
+            const formattedBalance = balance.toLocaleString("en-IN", {
+                style: "currency",
+                currency: "INR"
+            });
+
+            document.getElementById("balanceText").textContent =
+                formattedBalance;
+
+            document.getElementById("balanceDetail").textContent =
+                formattedBalance;
+        }
+
+        // Handle ATM keypad
+        document.querySelectorAll("[data-key]").forEach(function(button) {
+            button.addEventListener("click", function() {
+                const key = button.dataset.key;
+
+                if (key === "clear") {
+                    enteredPin = "";
+                } else if (key === "delete") {
+                    enteredPin = enteredPin.slice(0, -1);
+                } else if (enteredPin.length < 4) {
+                    enteredPin += key;
+                }
+
+                pinDisplay.value = enteredPin;
+                document.getElementById("loginMessage").textContent = "";
+            });
+        });
+
+        // PIN login
+        document.getElementById("loginBtn").addEventListener("click", function() {
+            const message = document.getElementById("loginMessage");
+
+            if (enteredPin === correctPin) {
+                enteredPin = "";
+                pinDisplay.value = "";
+                message.textContent = "";
+
+                updateBalance();
+                showScreen("dashboardScreen");
+            } else {
+                message.textContent = "Incorrect PIN. Please try again.";
+                enteredPin = "";
+                pinDisplay.value = "";
+            }
+        });
+
+        // Navigate between screens
+        document.querySelectorAll("[data-screen]").forEach(function(button) {
+            button.addEventListener("click", function() {
+                showScreen(button.dataset.screen);
+            });
+        });
+
+        // Record a transaction
+        function addTransaction(type, amount) {
+            transactions.unshift({
+                type: type,
+                amount: amount,
+                date: new Date().toLocaleString()
+            });
+        }
+
+        // Withdraw money
+        document.getElementById("withdrawBtn").addEventListener("click", function() {
+            const input = document.getElementById("withdrawAmount");
+            const message = document.getElementById("withdrawMessage");
+            const amount = input.valueAsNumber;
+
+            if (!Number.isSafeInteger(amount) || amount <= 0) {
+                message.textContent = "Enter a valid whole amount.";
+                return;
+            }
+
+            if (amount > balance) {
+                message.textContent = "Insufficient balance!";
+                return;
+            }
+
+            balance -= amount;
+            addTransaction("Withdrawal", amount);
+            updateBalance();
+
+            message.style.color = "#159566";
+            message.textContent =
+                "Withdrawal successful! Remaining balance: " +
+                balance.toLocaleString("en-IN", {
+                    style: "currency",
+                    currency: "INR"
+                });
+
+            input.value = "";
+        });
+
+        // Deposit money
+        document.getElementById("depositBtn").addEventListener("click", function() {
+            const input = document.getElementById("depositAmount");
+            const message = document.getElementById("depositMessage");
+            const amount = input.valueAsNumber;
+
+            if (!Number.isSafeInteger(amount) || amount <= 0) {
+                message.style.color = "#d14343";
+                message.textContent = "Enter a valid whole amount.";
+                return;
+            }
+
+            if (!Number.isSafeInteger(balance + amount)) {
+                message.style.color = "#d14343";
+                message.textContent = "Amount is too large.";
+                return;
+            }
+
+            balance += amount;
+            addTransaction("Deposit", amount);
+            updateBalance();
+
+            message.style.color = "#159566";
+            message.textContent =
+                "Deposit successful! Updated balance: " +
+                balance.toLocaleString("en-IN", {
+                    style: "currency",
+                    currency: "INR"
+                });
+
+            input.value = "";
+        });
+
+        // Render transaction history
+        function renderTransactions() {
+            const list = document.getElementById("transactionList");
+            list.replaceChildren();
+
+            if (transactions.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "No transactions yet.";
+                list.appendChild(empty);
+                return;
+            }
+
+            transactions.forEach(function(transaction) {
+                const row = document.createElement("div");
+                row.className = "transaction";
+
+                const details = document.createElement("div");
+                const title = document.createElement("strong");
+                const date = document.createElement("small");
+                const money = document.createElement("span");
+
+                title.textContent = transaction.type;
+                date.textContent = transaction.date;
+
+                money.className = "money " +
+                    (transaction.type === "Deposit" ? "credit" : "debit");
+
+                const sign = transaction.type === "Deposit" ? "+" : "−";
+
+                money.textContent = sign +
+                    transaction.amount.toLocaleString("en-IN", {
+                        style: "currency",
+                        currency: "INR"
+                    });
+
+                details.append(title, date);
+                row.append(details, money);
+                list.appendChild(row);
+            });
+        }
+
+        // Logout
+        document.getElementById("logoutBtn").addEventListener("click", function() {
+            enteredPin = "";
+            pinDisplay.value = "";
+
+            document.getElementById("loginMessage").textContent = "";
+            document.getElementById("withdrawMessage").textContent = "";
+            document.getElementById("depositMessage").textContent = "";
+
+            showScreen("loginScreen");
+        });
+
+        updateBalance();
+    </script>
+
+</body>
+</html>
